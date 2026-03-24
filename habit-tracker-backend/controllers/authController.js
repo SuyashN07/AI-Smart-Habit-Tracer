@@ -1,24 +1,22 @@
 const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const asyncHandler = require('../utils/asyncHandler');
+const AppError = require('../utils/AppError');
 
-const registerUser = async(req,res) => {
-    try {
-        const {username,email,password} = req.body;
+const registerUser = asyncHandler(async(req,res) => {
+    const {username,email,password} = req.body;
 
-        const existingUser = await User.findOne({ email });
-        if(existingUser) {
-            return res.status(400).json({msg:"Email already registered"});
-        }
-
-        const hashedPass = await bcrypt.hash(password,10);
-
-        const newUser = await User.create({username,email,password:hashedPass});
-        res.status(201).json({msg:"User registered successfully"});
-    } catch(err) {
-        res.status(500).json({msg:"Server error: ",error:err.message});
+    const existingUser = await User.findOne({ email });
+    if(existingUser) {
+        return res.status(400).json({msg:"Email already registered"});
     }
-};
+
+    const hashedPass = await bcrypt.hash(password,10);
+
+    const newUser = await User.create({username,email,password:hashedPass});
+    res.status(201).json({msg:"User registered successfully"});
+});
 
 const loginUser = async(req,res) => {
     try {
