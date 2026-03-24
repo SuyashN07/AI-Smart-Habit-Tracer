@@ -1,0 +1,26 @@
+version: "3.8"
+
+services:
+  backend:
+    build: ./habit-tracker-backend
+    container_name: habit-backend
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./habit-tracker-backend/.env
+    depends_on:
+      - mongo
+    volumes:
+      - ./habit-tracker-backend:/app
+      - /app/node_modules
+
+  mongo:
+    image: mongo:6
+    container_name: habit-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  mongo_data:
